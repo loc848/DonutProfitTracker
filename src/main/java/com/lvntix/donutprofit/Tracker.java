@@ -15,6 +15,8 @@ public final class Tracker {
     public volatile Config config = new Config();
     public volatile View view = new View(List.of("DONUT PROFIT", "Balance  Not detected", "Spent  $0", "Revenue  $0", "Net Today  +$0"), List.of(), List.of(), "Loading");
     public volatile boolean initialized;
+    public record ResetPreview(UUID account, String periodId, long generation, BigDecimal balance) { }
+    public volatile ResetPreview resetPreview;
     private Ledger ledger = new Ledger();
     private UUID account;
     private Path ledgerPath;
@@ -80,6 +82,32 @@ public final class Tracker {
             refresh();
         });
     }
+    public CompletableFuture<String> resetToday(ResetPreview expected, Instant at) {
+        var result = new CompletableFuture<String>();
+        if (worker.isShutdown()) return CompletableFuture.completedFuture("Tracking is unavailable.");
+        worker.execute(() -> {
+            if (!detected || ledger.today == null || expected == null || ledgerPath == null
+                || at.toEpochMilli() - ledger.lastObserved > 5000 || at.toEpochMilli() < ledger.lastObserved) {
+                result.complete("Cannot reset while balance is unavailable."); return;
+            }
+            if (!Objects.equals(account, expected.account()) || generation != expected.generation()
+                || !Objects.equals(ledger.today.periodId, expected.periodId())) {
+                result.complete("Tracking period changed. Reopen Reset Today."); return;
+            }
+            // Save the whole transition atomically before exposing it; a failed save changes nothing.
+            var gson = new com.google.gson.Gson();
+            Ledger next = gson.fromJson(gson.toJson(ledger), Ledger.class);
+            if (!next.manualReset(at, config.resetTime(), ZoneId.systemDefault())) {
+                result.complete("Cannot reset while balance is unavailable."); return;
+            }
+            if (!JsonStore.save(ledgerPath, next)) {
+                result.complete("Could not save the reset. Please try again."); return;
+            }
+            ledger = next; dirty = false; lastFlush = System.currentTimeMillis(); diskStatus = "";
+            refresh(); result.complete("");
+        });
+        return result;
+    }
     private void flush() {
         if (!dirty || ledgerPath == null) return;
         if (JsonStore.save(ledgerPath, ledger)) { dirty = false; diskStatus = ""; }
@@ -96,6 +124,7 @@ public final class Tracker {
     private String net(BigDecimal value) { return Money.format(value, config.compactNumbers, true); }
     private void refresh() {
         Ledger.Day day = ledger.today;
+        resetPreview = detected && day != null ? new ResetPreview(account, day.periodId, generation, day.currentBalance) : null;
         String balance = detected && ledger.latestBalance != null ? money(ledger.latestBalance) : "Not detected";
         BigDecimal spent = day == null ? BigDecimal.ZERO : day.spent;
         BigDecimal revenue = day == null ? BigDecimal.ZERO : day.revenue;
@@ -111,15 +140,20 @@ public final class Tracker {
         stats.add(day == null ? "Waiting for the first balance of this tracking day." : "Starting balance: " + money(day.startingBalance));
         stats.add("Daily reset: " + config.resetTime() + " (system local time)");
         stats.add("Observed balance changes; not guaranteed profit.");
+        if (day != null) stats.add("Period started: " + periodTime(day.periodStart) + " (" + day.periodType + ")");
         var daily = new ArrayList<String>();
         for (int i = ledger.history.size() - 1; i >= 0; i--) {
             Ledger.Day d = ledger.history.get(i);
-            daily.add(d.date + "  (reset " + LocalTime.of(d.resetHour, d.resetMinute) + ")");
+            daily.add(periodTime(d.periodStart) + " – " + periodTime(d.periodEnd));
             daily.add("Spent: " + money(d.spent));
             daily.add("Revenue: " + money(d.revenue));
             daily.add("Net: " + net(d.net));
-            daily.add(d.closedReason);
+            daily.add(d.periodType);
         }
         view = new View(List.copyOf(hud), List.copyOf(stats), List.copyOf(daily), diskStatus.isEmpty() ? status : diskStatus);
+    }
+    private static String periodTime(long millis) {
+        return java.time.format.DateTimeFormatter.ofPattern("MMM d HH:mm", Locale.getDefault())
+            .format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
     }
 }

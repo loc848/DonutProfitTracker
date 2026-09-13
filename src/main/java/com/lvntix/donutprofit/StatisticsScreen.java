@@ -15,7 +15,7 @@ public final class StatisticsScreen extends Screen {
         int w = Math.min(500, width - 20), x = (width - w) / 2;
         for (int i = 0; i < 2; i++) {
             final int selected = i;
-            String label = List.of("Today", "Previous days").get(i);
+            String label = List.of("Today", "History").get(i);
             addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> { tab = selected; page = 0; }).dimensions(x + i * (w / 2), 30, w / 2 - 3, 20).build());
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Previous"), b -> page = Math.max(0, page - 1)).dimensions(x, height - 55, 90, 20).build());

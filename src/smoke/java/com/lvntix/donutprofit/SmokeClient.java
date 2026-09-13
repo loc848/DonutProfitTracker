@@ -22,6 +22,8 @@ public final class SmokeClient implements ClientModInitializer {
     private Tracker tracker;
     private Path fixtureDirectory;
     private int editorSavedX, editorSavedY;
+    private int historyBeforeReset;
+    private LocalTime resetBeforeManual;
     private final HudRenderer visualRenderer = new HudRenderer();
     private boolean originalHudEnabled;
     private com.terraformersmc.modmenu.gui.ModsScreen modsScreen;
@@ -30,6 +32,7 @@ public final class SmokeClient implements ClientModInitializer {
         if (Boolean.getBoolean("donutprofit.editorRestartSmoke")) { verifyEditorRestart(); return; }
         originalHudEnabled = JsonStore.load(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("donut-profit-tracker/config.json"), Config.class, Config::new).hudEnabled;
         validateScoreboards();
+        prepareReconnectRestart();
         try {
             Path directory = Files.createTempDirectory(Path.of("."), "scoreboard-smoke-");
             fixtureDirectory = directory;
@@ -67,7 +70,7 @@ public final class SmokeClient implements ClientModInitializer {
             if (ticks == 50) screenshot(client, "scoreboard-hud.png");
             if (ticks == 60) client.setScreen(new StatisticsScreen(tracker, null));
             if (ticks == 80) screenshot(client, "scoreboard-today.png");
-            if (ticks == 90) press(client.currentScreen, "Previous days");
+            if (ticks == 90) press(client.currentScreen, "History");
             if (ticks == 110) screenshot(client, "scoreboard-history.png");
             if (ticks == 120) client.setScreen(new ConfigScreen(tracker, null));
             if (ticks == 140) screenshot(client, "scoreboard-reset.png");
@@ -82,7 +85,7 @@ public final class SmokeClient implements ClientModInitializer {
             if (ticks == 205) press(client.currentScreen, "Save");
             if (ticks == 220) {
                 if (!tracker.config.resetTime().equals(LocalTime.of(5,30))) throw new IllegalStateException("Reset setting not saved");
-                client.setScreen(new StatisticsScreen(tracker, null)); press(client.currentScreen, "Previous days");
+                client.setScreen(new StatisticsScreen(tracker, null)); press(client.currentScreen, "History");
             }
             if (ticks == 240) screenshot(client, "scoreboard-history-after-reset-change.png");
             if (ticks == 245) tracker.sample(ID, null, true, 1, Instant.now());
@@ -209,11 +212,54 @@ public final class SmokeClient implements ClientModInitializer {
                 catch (java.io.IOException e) { throw new IllegalStateException(e); }
             }
             if (ticks == 800) {
+                tracker.sample(ID, new BigDecimal("903000000"), true, 1, Instant.now());
+            }
+            if (ticks == 805) {
+                historyBeforeReset = fixtureLedger().history.size(); resetBeforeManual = tracker.config.resetTime();
+                client.setScreen(new ConfigScreen(tracker, null)); press(client.currentScreen, "RESET TODAY");
+                if (!(client.currentScreen instanceof ResetTodayScreen)) throw new IllegalStateException("Reset confirmation did not open");
+            }
+            if (ticks == 807) {
+                if (fixtureLedger().history.size() != historyBeforeReset) throw new IllegalStateException("Opening dialog reset tracking");
+                screenshot(client, "reset-confirmation.png");
+            }
+            if (ticks == 808) press(client.currentScreen, "Cancel");
+            if (ticks == 810) {
+                if (!(client.currentScreen instanceof ConfigScreen) || fixtureLedger().history.size() != historyBeforeReset)
+                    throw new IllegalStateException("Cancel changed period");
+                press(client.currentScreen, "RESET TODAY");
+            }
+            if (ticks == 812) press(client.currentScreen, "Reset");
+            if (ticks == 818) {
+                Ledger saved = fixtureLedger();
+                if (!(client.currentScreen instanceof ConfigScreen) || saved.history.size() != historyBeforeReset + 1)
+                    throw new IllegalStateException("Confirmed reset did not archive period");
+                expect(saved.today.startingBalance, "903000000"); expect(saved.today.net, "0");
+                if (!saved.history.getLast().periodType.equals("Manual Reset") || !saved.today.periodType.equals("Manual Reset")
+                    || !tracker.config.resetTime().equals(resetBeforeManual)) throw new IllegalStateException("Manual period metadata/reset schedule incorrect");
+                client.setScreen(new StatisticsScreen(tracker, null)); press(client.currentScreen, "History");
+            }
+            if (ticks == 821) screenshot(client, "manual-period-history.png");
+            if (ticks == 825) tracker.sample(ID, null, true, 1, Instant.now());
+            if (ticks == 830) {
+                client.setScreen(new ConfigScreen(tracker, null)); press(client.currentScreen, "RESET TODAY");
+                for (var child : client.currentScreen.children()) if (child instanceof ButtonWidget button
+                    && button.getMessage().getString().equals("Reset") && button.active) throw new IllegalStateException("Missing balance reset enabled");
+            }
+            if (ticks == 832) screenshot(client, "manual-reset-unavailable.png");
+            if (ticks == 835) {
+                if (fixtureLedger().history.size() != historyBeforeReset + 1) throw new IllegalStateException("Unavailable reset changed history");
+                System.out.println("DONUT_MANUAL_PERIOD_UI_PASS: confirmation, Cancel, Reset, exact period history, missing balance blocked");
+            }
+            if (ticks == 840) {
                 tracker.close(); System.out.println("DONUT_SCOREBOARD_SMOKE_PASS: scoreboard decoding, F9, HUD, history, reset settings and missing state");
                 System.out.println("DONUT_HUD_V12_PASS: F8 and 18 state/resolution captures at 1080p, 1440p, 720p");
                 client.scheduleStop();
             }
         });
+    }
+    private Ledger fixtureLedger() {
+        return JsonStore.load(fixtureDirectory.resolve("scoreboard-balances-" + ID + ".json"), Ledger.class, Ledger::new);
     }
     private static Config editorPreview(Screen screen) {
         try {
@@ -232,10 +278,41 @@ public final class SmokeClient implements ClientModInitializer {
                     if (tracker.config.hudX != expectedX || tracker.config.hudY != expectedY)
                         throw new IllegalStateException("Editor position lost across Minecraft process restart");
                     System.out.println("DONUT_EDITOR_PROCESS_RESTART_PASS");
+                    verifyReconnectRestart();
+                    Ledger manual = JsonStore.load(Path.of(lines.get(0)).resolve("scoreboard-balances-" + ID + ".json"), Ledger.class, Ledger::new);
+                    String periodId = manual.today.periodId; long started = manual.today.periodStart;
+                    if (!"Manual Reset".equals(manual.today.periodType)) throw new IllegalStateException("Manual period lost on restart");
+                    manual.observe(ScoreboardReader.read(board("Balance: $1.000B"), "SmokePlayer").balance(),
+                        Instant.ofEpochMilli(manual.lastObserved).plusSeconds(1), LocalTime.of(manual.today.resetHour, manual.today.resetMinute), ZoneId.systemDefault());
+                    expect(manual.today.revenue, "97000000");
+                    if (!manual.today.periodId.equals(periodId) || manual.today.periodStart != started) throw new IllegalStateException("Manual period restarted unexpectedly");
+                    System.out.println("DONUT_MANUAL_PERIOD_PROCESS_RESTART_PASS");
                     tracker.close(); client.scheduleStop();
                 }
             });
         } catch (java.io.IOException e) { throw new IllegalStateException(e); }
+    }
+    private void prepareReconnectRestart() {
+        Ledger ledger = new Ledger();
+        Instant at = LocalDate.now().atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant();
+        BigDecimal previous = ScoreboardReader.read(board("Balance: $903M"), "SmokePlayer").balance();
+        ledger.observe(previous, at, LocalTime.of(7, 0), ZoneId.systemDefault());
+        if (!JsonStore.save(Path.of("reconnect-restart-ledger.json").toAbsolutePath(), ledger)) throw new IllegalStateException("Cannot save restart fixture");
+    }
+    private void verifyReconnectRestart() {
+        Path file = Path.of("reconnect-restart-ledger.json").toAbsolutePath();
+        Ledger ledger = JsonStore.load(file, Ledger.class, Ledger::new);
+        expect(ledger.today.currentBalance, "903000000");
+        Instant at = Instant.ofEpochMilli(ledger.lastObserved).plusSeconds(3600);
+        BigDecimal current = ScoreboardReader.read(board("Balance: $1.000B"), "SmokePlayer").balance();
+        ledger.observe(current, at, LocalTime.of(7, 0), ZoneId.systemDefault());
+        expect(ledger.today.revenue, "97000000"); expect(ledger.today.net, "97000000");
+        if (!JsonStore.save(file, ledger)) throw new IllegalStateException("Cannot save reconnect delta");
+        ledger = JsonStore.load(file, Ledger.class, Ledger::new);
+        ledger.observe(current, at.plusSeconds(1), LocalTime.of(7, 0), ZoneId.systemDefault());
+        expect(ledger.today.revenue, "97000000");
+        expect(ledger.today.startingBalance.add(ledger.today.revenue).subtract(ledger.today.spent), "1000000000");
+        System.out.println("DONUT_RECONNECT_PROCESS_RESTART_PASS: saved scoreboard balance, +97M and duplicate protection");
     }
     private static void dragEditor(Screen screen, double x, double y, double endX, double endY) {
         var input = new net.minecraft.client.input.MouseInput(0, 0);

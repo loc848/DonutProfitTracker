@@ -74,17 +74,18 @@ class TrackerTest {
         equal("0", l.today.net); assertEquals(1, l.snapshots.size()); assertEquals(3, l.snapshots.getFirst().observations);
         assertEquals(START.plusSeconds(2).toEpochMilli(), l.snapshots.getFirst().lastObserved);
     }
-    @Test void reconnectKeepsTotalsAndRebases() {
+    @Test void reconnectKeepsTotalsAndCountsGap() {
         Ledger l = new Ledger(); observe(l, "$500M", 0); observe(l, "$600M", 1); l.breakContinuity();
-        observe(l, "$700M", 2); equal("100000000", l.today.revenue);
-        observe(l, "$750M", 3); equal("150000000", l.today.revenue);
+        observe(l, "$700M", 2); equal("200000000", l.today.revenue);
+        observe(l, "$750M", 3); equal("250000000", l.today.revenue);
         equal("500000000", l.today.startingBalance);
     }
-    @Test void missingReadingCreatesNoSpendingAndRebasesNext() {
+    @Test void missingReadingCountsOnlyTheNextValidDelta() {
         Ledger l = new Ledger(); observe(l, "$500M", 0); observe(l, "$600M", 1);
-        l.breakContinuity(); observe(l, "$100M", 3); equal("0", l.today.spent); equal("100000000", l.today.revenue);
+        l.breakContinuity(); equal("0", l.today.spent);
+        observe(l, "$100M", 3); equal("500000000", l.today.spent); equal("100000000", l.today.revenue);
     }
-    @Test void longGapRebases() { Ledger l = new Ledger(); observe(l, "$500M", 0); observe(l, "$900M", 60); equal("0", l.today.net); }
+    @Test void longGapCountsSameDayDelta() { Ledger l = new Ledger(); observe(l, "$500M", 0); observe(l, "$900M", 60); equal("400000000", l.today.net); }
     @Test void largeChangesHaveNoAmountCap() {
         Ledger l = new Ledger(); observe(l, "$400M", 0); observe(l, "$900M", 1); observe(l, "$100M", 2);
         equal("500000000", l.today.revenue); equal("800000000", l.today.spent);
@@ -144,11 +145,11 @@ class TrackerTest {
         Ledger l = new Ledger(); observe(l, "$500M", 0);
         l.observe(money("$800M"), START.plusSeconds(86400 * 5), RESET, UTC); assertEquals(1, l.history.size()); equal("0", l.today.net);
     }
-    @Test void restartPreservesTotalsWithoutOfflineTransaction() {
+    @Test void restartPreservesTotalsAndCountsOfflineDelta() {
         Ledger l = new Ledger(); observe(l, "$500M", 0); observe(l, "$800M", 1); observe(l, "$700M", 2);
         Path file = temp.resolve("data.json"); assertTrue(JsonStore.save(file, l));
         Ledger read = JsonStore.load(file, Ledger.class, Ledger::new);
-        observe(read, "$100M", 3); equal("300000000", read.today.revenue); equal("100000000", read.today.spent);
+        observe(read, "$100M", 3); equal("300000000", read.today.revenue); equal("700000000", read.today.spent);
         observe(read, "$200M", 4); equal("400000000", read.today.revenue);
     }
     @Test void historySurvivesRoundTrip() {
@@ -159,7 +160,7 @@ class TrackerTest {
     }
     @Test void backwardClockDoesNotInventMovement() {
         Ledger l = new Ledger(); observe(l, "$500M", 1); observe(l, "$100M", 0); equal("500000000", l.latestBalance);
-        observe(l, "$900M", 2); equal("0", l.today.net);
+        observe(l, "$900M", 2); equal("400000000", l.today.net);
     }
     @Test void negativeValueRejected() { assertThrows(IllegalArgumentException.class, () -> new Ledger().observe(new BigDecimal("-1"), START, RESET, UTC)); }
 

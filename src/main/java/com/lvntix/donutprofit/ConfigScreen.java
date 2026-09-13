@@ -25,6 +25,9 @@ public final class ConfigScreen extends Screen {
         if (page == 0) {
             field("Daily reset hour (00-23)", "%02d".formatted(draft.resetHour), 58);
             field("Daily reset minute (00-59)", "%02d".formatted(draft.resetMinute), 97);
+            addDrawableChild(UiButton.make(Text.literal("RESET TODAY"), b -> {
+                if (readFields()) client.setScreen(new ResetTodayScreen(tracker, this));
+            }).dimensions(x, 184, 280, 20).build());
         } else if (page == 1) {
             field("HUD scale (0.5-2)", "" + draft.hudScale, 56);
             field("HUD X", "" + draft.hudX, 91);

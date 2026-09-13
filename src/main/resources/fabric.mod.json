@@ -3,7 +3,7 @@
   "id": "donut_profit_tracker",
   "version": "${version}",
   "name": "Donut Profit Tracker",
-  "description": "Track your DonutSMP balance, spending, revenue, and daily net earnings with a clean, customizable HUD.",
+  "description": "Donut Profit Tracker is a client-side Fabric mod that tracks your DonutSMP balance, daily spending, revenue, and net balance changes directly from the scoreboard.",
   "authors": ["lvntix"],
   "license": "MIT",
   "icon": "assets/donut_profit_tracker/icon.png",

@@ -33,18 +33,18 @@ class ScoreboardFlowTest {
             until(() -> t.view.hud().contains("Balance  Not detected"));
             t.sample(id, Money.parse("$100M").orElseThrow(), true, 1, at.plusMillis(300));
             until(() -> t.view.hud().contains("Balance  $100M"));
-            assertTrue(t.view.hud().contains("Spent  $0"));
+            assertTrue(t.view.hud().contains("Spent  $500M"));
         } finally { t.close(); }
         Ledger stored = JsonStore.load(temp.resolve("scoreboard-balances-" + id + ".json"), Ledger.class, Ledger::new);
         assertEquals(0, stored.today.revenue.compareTo(new BigDecimal("100000000")));
     }
-    @Test void networkGenerationRebasesWithoutResettingTotals() throws Exception {
+    @Test void networkGenerationCountsDeltaWithoutResettingTotals() throws Exception {
         Tracker t = new Tracker(temp); UUID id = UUID.randomUUID(); Instant at = Instant.now();
         try {
             t.sample(id, new BigDecimal("500"), true, 1, at); t.sample(id, new BigDecimal("600"), true, 1, at.plusMillis(100));
             t.sample(id, new BigDecimal("900"), true, 2, at.plusMillis(200));
             until(() -> t.view.hud().contains("Balance  $900"));
-            assertTrue(t.view.hud().contains("Revenue  $100"));
+            assertTrue(t.view.hud().contains("Revenue  $400"));
         } finally { t.close(); }
     }
     @Test void accountSwitchSeparatesFiles() throws Exception {
