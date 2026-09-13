@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.lvntix.donutprofit.TeamPrefixRegressionTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-09-13T06:57:27.335Z" hostname="LVNTIX" time="0.109">
+  <properties/>
+  <testcase name="prefixExcludesAllC1HiddenIdentifiers()" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.024"/>
+  <testcase name="prefixAndSuffixTogetherFormPrimaryBalance()" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.002"/>
+  <testcase name="nonMoneyTeamsNeverUseBareScoresAsMoney()" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.002"/>
+  <testcase name="incompleteTeamTextStillSupportsRenderedFallback()" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.002"/>
+  <testcase name="hiddenOwnerCannotOverridePrimaryBalance()" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.001"/>
+  <testcase name="[1] $ 44.6M" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.009"/>
+  <testcase name="[2] §f$ 44.6M" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.001"/>
+  <testcase name="[3] $ 44.6M§&#x80;" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.001"/>
+  <testcase name="[1] ★ 1.7K" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.001"/>
+  <testcase name="[2] &#x1f5e1; 64" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.002"/>
+  <testcase name="[3] ☠ 44" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.001"/>
+  <testcase name="[4] ⌚ 15d 11h" classname="com.lvntix.donutprofit.TeamPrefixRegressionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

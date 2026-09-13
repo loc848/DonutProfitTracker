@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "donut_profit_smoke",
+  "version": "1.0.0",
+  "name": "Offline smoke test (development only)",
+  "environment": "client",
+  "entrypoints": {"client": ["com.lvntix.donutprofit.SmokeClient"]}
+}

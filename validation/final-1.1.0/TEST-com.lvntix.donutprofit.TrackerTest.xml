@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.lvntix.donutprofit.TrackerTest" tests="84" skipped="0" failures="0" errors="0" timestamp="2026-09-13T06:57:27.448Z" hostname="LVNTIX" time="0.397">
+  <properties/>
+  <testcase name="absentDaysNotInvented()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="historySurvivesRoundTrip()" classname="com.lvntix.donutprofit.TrackerTest" time="0.008"/>
+  <testcase name="repeatedEarnSpendEarn()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[1] $371M, 371000000" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="[2] $41.9M, 41900000" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[3] $378M, 378000000" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[4] $1.2B, 1200000000" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[5] $350K, 350000" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[6] $350,000,000, 350000000" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[7] $ 371M, 371000000" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[8] $ 41.9M, 41900000" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="[9] $1.25B, 1250000000" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[10] $1.2T, 1200000000000" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[11] $0, 0" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[12] $0.01, 0.01" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[13] $1.3645B, 1364500000" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="[14] $1.25k, 1250" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[15] $1,234.56, 1234.56" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[16] §a$371§fM, 371000000" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="restartPreservesTotalsWithoutOfflineTransaction()" classname="com.lvntix.donutprofit.TrackerTest" time="0.007"/>
+  <testcase name="spacesAndFormatting()" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="requestedTransitions()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="resetAtSeven()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="missingOrBrokenBalanceNotZero()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="corruptConfigPreservesOriginal()" classname="com.lvntix.donutprofit.TrackerTest" time="0.014"/>
+  <testcase name="daylightSavingGapUsesResolvedLocalBoundary()" classname="com.lvntix.donutprofit.TrackerTest" time="0.006"/>
+  <testcase name="invalidResetDefaultsSafely()" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="ambiguousSidebarRejected()" classname="com.lvntix.donutprofit.TrackerTest" time="0.005"/>
+  <testcase name="conflictingBalanceLabelsRejected()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="resetAtFiveThirty()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[1] " classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[2] $" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[3] $1,23" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[4] $35,00,000" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[5] $1.2.3M" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[6] $-10" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[7] -$10" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[8] $NaN" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[9] $Infinity" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[10] $1e6" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[11] $2MM" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[12] $2Q" classname="com.lvntix.donutprofit.TrackerTest" time="0.001"/>
+  <testcase name="[13] $350M extra" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[14] $5 $10" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[15] Kills 350" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="[16] $1 M B" classname="com.lvntix.donutprofit.TrackerTest" time="0.005"/>
+  <testcase name="[17] $1,0000" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="missingReadingCreatesNoSpendingAndRebasesNext()" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="largeChangesHaveNoAmountCap()" classname="com.lvntix.donutprofit.TrackerTest" time="0.006"/>
+  <testcase name="midnightDoesNotReset()" classname="com.lvntix.donutprofit.TrackerTest" time="0.009"/>
+  <testcase name="signedAndFullFormatting()" classname="com.lvntix.donutprofit.TrackerTest" time="0.008"/>
+  <testcase name="longGapRebases()" classname="com.lvntix.donutprofit.TrackerTest" time="0.005"/>
+  <testcase name="uniqueUnlabelledMoney()" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="duplicateBalanceCoalescesWithoutCounting()" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="negativeDay()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="separateLabelAndValueLines()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="corruptLedgerFallsBack()" classname="com.lvntix.donutprofit.TrackerTest" time="0.007"/>
+  <testcase name="balanceLabelAndUnrelatedCurrency()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="localTimezoneBoundary()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="backwardClockDoesNotInventMovement()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="daylightSavingOverlapResetsOnlyOnce()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="invalidNetRejected()" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="requestedFullDayIntegration()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="smallCapitalBalanceLabel()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="fractionalCurrencyExact()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="oldSettingsKeepHudAndIgnoreCredential()" classname="com.lvntix.donutprofit.TrackerTest" time="0.008"/>
+  <testcase name="donorDomainOnly()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="resetTimeChangePreservesHistory()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="missingConfigDefaults()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="resetWithoutValidReadingArchivesDay()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="baselineIsNotRevenue()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[1] 1000, $1K" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[2] 10000, $10K" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[3] 100000, $100K" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[4] 1000000, $1M" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[5] 41900000, $41.9M" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[6] 371000000, $371M" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[7] 1250000000, $1.25B" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[8] 371500000, $371.5M" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[9] 1364500000, $1.3645B" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="[10] 0.25, $0.25" classname="com.lvntix.donutprofit.TrackerTest" time="0.004"/>
+  <testcase name="reconnectKeepsTotalsAndRebases()" classname="com.lvntix.donutprofit.TrackerTest" time="0.003"/>
+  <testcase name="timezoneChangePreservesTotalsAsCompletedPeriod()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <testcase name="negativeValueRejected()" classname="com.lvntix.donutprofit.TrackerTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

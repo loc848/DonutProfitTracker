@@ -1,0 +1,44 @@
+plugins { id 'fabric-loom' version '1.14.10'; id 'maven-publish' }
+version = '1.1.0'
+group = 'com.lvntix'
+base { archivesName = 'donut-profit-tracker' }
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings 'net.fabricmc:yarn:1.21.11+build.4:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.18.4'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.3+1.21.11'
+    // Optional integration: available to compile and test, not bundled or required by the release.
+    modImplementation 'com.terraformersmc:modmenu:17.0.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) }; withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': project.version } }
+test { useJUnitPlatform() }
+jar { from('LICENSE') }
+
+// Optional isolated offline client smoke test. Never included in the release JAR.
+sourceSets {
+    smoke {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+loom {
+    runs { client {
+        if (project.hasProperty('smoke')) { runDir '../../work/client-smoke' }
+        if (project.hasProperty('editorRestartSmoke')) { vmArg '-Ddonutprofit.editorRestartSmoke=true' }
+    } }
+    mods {
+        donut_profit_tracker { sourceSet sourceSets.main }
+        if (project.hasProperty('smoke')) { donut_profit_smoke { sourceSet sourceSets.smoke } }
+    }
+}
+if (project.hasProperty('smoke')) {
+    tasks.named('runClient') { dependsOn tasks.named('smokeClasses'); classpath += sourceSets.smoke.output }
+}

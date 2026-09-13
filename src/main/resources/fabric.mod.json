@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "donut_profit_tracker",
+  "version": "${version}",
+  "name": "Donut Profit Tracker",
+  "description": "Track your DonutSMP balance, spending, revenue, and daily net earnings with a clean, customizable HUD.",
+  "authors": ["lvntix"],
+  "license": "MIT",
+  "icon": "assets/donut_profit_tracker/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.lvntix.donutprofit.DonutProfitClient"],
+    "modmenu": ["com.lvntix.donutprofit.DonutModMenuIntegration"]
+  },
+  "depends": {"fabricloader": ">=0.18.4", "minecraft": "1.21.11", "java": ">=21", "fabric-api": ">=0.141.3+1.21.11"}
+}

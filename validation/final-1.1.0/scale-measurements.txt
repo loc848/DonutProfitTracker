@@ -1,0 +1,5 @@
+100 percent: anchor=(60,60), framebuffer=492x249, expected=492x249 (one-pixel raster tolerance)
+90 percent: anchor=(60,60), framebuffer=443x224, expected=442.8x224.1 (one-pixel raster tolerance)
+80 percent: anchor=(60,60), framebuffer=394x199, expected=393.6x199.2 (one-pixel raster tolerance)
+70 percent: anchor=(60,60), framebuffer=344x174, expected=344.4x174.3 (one-pixel raster tolerance)
+60 percent: anchor=(60,60), framebuffer=295x149, expected=295.2x149.4 (one-pixel raster tolerance)
