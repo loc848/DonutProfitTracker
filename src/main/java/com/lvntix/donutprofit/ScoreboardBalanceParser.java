@@ -53,7 +53,7 @@ public final class ScoreboardBalanceParser {
                 sawLabel = true;
                 String tail = line.substring(label.end()).replaceFirst("^[\\s:»>|=]+", "").strip();
                 if (tail.isEmpty() && i + 1 < lines.size()) tail = readable(lines.get(i + 1));
-                Optional<BigDecimal> value = Money.parse(tail);
+                Optional<BigDecimal> value = Money.parse(tail).or(() -> Money.parse("$" + tail));
                 details.add("line " + i + ": labelled amount " + (value.isPresent() ? "accepted=" + value.get().toPlainString() : "rejected: not a complete dollar amount"));
                 if (value.isEmpty()) invalidLabel = true;
                 else labelled.add(value.get());
