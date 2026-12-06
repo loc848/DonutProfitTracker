@@ -39,7 +39,7 @@ public final class Tracker {
         if (address == null) return false;
         String host = address.toLowerCase(Locale.ROOT).trim().split(":", 2)[0];
         while (host.endsWith(".")) host = host.substring(0, host.length() - 1);
-        return host.equals("donutsmp.net") || host.endsWith(".donutsmp.net");
+            return host.equals("kingmc.vn") || host.endsWith(".kingmc.vn");
     }
     public void sample(UUID uuid, BigDecimal balance, boolean onDonut, long connectionGeneration, Instant at) {
         if (worker.isShutdown()) return;
